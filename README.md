@@ -330,19 +330,40 @@ The project followed these steps:
     COUNT(*) AS total_orders
   FROM fact_orders;
 ```
-- **Insight:** *(add your result and what it says about the scale of the data)*
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/total_orders.png" alt="Bank Loan KPI Summary" width="120">
+</p>
 
 ### 2. Total Revenue (INR Million)
-- **Method:** `SUM(price_inr) / 1,000,000`.
-- **Insight:** *(add your result)*
+```sql
+SELECT
+    ROUND(SUM(price_inr)::NUMERIC / 1000000, 2)
+        AS total_revenue_inr_million
+FROM fact_orders;
+```
+- **Insight:**  <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/total_revenue.png" alt="Bank Loan KPI Summary" width="160">
+</p>
 
 ### 3. Average Dish Price
-- **Method:** `AVG(price_inr)`.
-- **Insight:** *(e.g. whether the typical dish is budget, mid-range or premium)*
+```sql
+SELECT
+    ROUND(AVG(price_inr)::NUMERIC, 2) AS avg_dish_price
+FROM fact_orders;
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/avg_dish_price.png" alt="Bank Loan KPI Summary" width="139">
+</p>
 
 ### 4. Average Rating
-- **Method:** `AVG(rating)`.
-- **Insight:** *(e.g. overall customer satisfaction level)*
+```sql
+SELECT
+    ROUND(AVG(rating), 2) AS avg_rating
+FROM fact_orders;
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/avg_rating.png" alt="Bank Loan KPI Summary" width="119">
+</p>
 
 ### 5. Time Trends (Monthly / Quarterly / Yearly / Day of Week)
 - **Method:** joined the fact table with `dim_date` and grouped by period.
