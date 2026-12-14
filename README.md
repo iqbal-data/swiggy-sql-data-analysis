@@ -1,8 +1,6 @@
-# 🍽️ Swiggy Restaurant Data Analysis using SQL (PostgreSQL)
+# 🍽️ Swiggy Analysis (PostgreSQL)
 
 ![SQL](https://img.shields.io/badge/SQL-PostgreSQL-blue) ![Data Modeling](https://img.shields.io/badge/Data%20Modeling-Star%20Schema-orange) ![Status](https://img.shields.io/badge/Status-Completed-brightgreen)
-
-## 📌 Introduction
 
 Online food delivery is one of the fastest-growing sectors in India, and platforms like Swiggy generate huge amounts of data about restaurants, dishes, prices and customer ratings.
 
@@ -15,7 +13,7 @@ This project takes a raw Swiggy restaurant dataset and turns it into a clean, an
 ## 📂 Dataset File
 
 - **File name:** `Swiggy_Data.csv`
-- **Source:** *(add your link here, e.g. Kaggle / data source)*
+- **Source:** **In This Repository**
 - **SQL script:** [`Swiggy_db.sql`](./Swiggy_db.sql) contains the full pipeline (table creation, cleaning, modelling and analysis).
 
 ---
@@ -81,12 +79,10 @@ dim_location --- fact_orders --- dim_restaurant
 
 | KPI | Definition |
 |---|---|
-| **Total Orders** | Number of records in `fact_orders` |
-| **Total Revenue (INR Million)** | Sum of `price_inr` ÷ 1,000,000 |
-| **Average Dish Price** | Average of `price_inr` |
-| **Average Rating** | Average of `rating` |
-
-> *Add your actual values here after running the queries, for example: Total Orders: `XXXX` · Revenue: `₹X.XX M` · Avg Price: `₹XXX` · Avg Rating: `X.X`*
+| **Total Orders** | 6.31 M |
+| **Total Revenue (INR Million)** | ₹ 125.50 Million |
+| **Average Dish Price** | ₹ 268.50 |
+| **Average Rating** | 4.34 |
 
 ---
 
@@ -94,22 +90,246 @@ dim_location --- fact_orders --- dim_restaurant
 
 The project followed these steps:
 
-1. **Data Loading:** created `restaurant_orders` and imported the CSV using `COPY`.
-2. **Data Validation & Cleaning**
+1. **Data Loading:** created `restaurant_orders` and imported the CSV using `COPY`. Here is Breakdown
+   ```sql
+   --CRETE TABLE
+   
+   CREATE TABLE restaurant_orders (
+    State           VARCHAR(50),
+    City            VARCHAR(50),
+    Order_Date      DATE,
+    Restaurant_Name VARCHAR(50),
+    Location        VARCHAR(50),
+    Category        VARCHAR(50),
+    Dish_Name       VARCHAR(50),
+    Price_INR       REAL,
+    Rating          REAL,
+    Rating_Count    SMALLINT
+    );
+   
+   --Change Order_Date type For not getting any error
+   SET datestyle = 'ISO, DMY';
+
+   ALTER TABLE restaurant_orders
+   ALTER COLUMN State TYPE TEXT,
+   ALTER COLUMN City TYPE TEXT,
+   ALTER COLUMN Restaurant_Name TYPE TEXT,
+   ALTER COLUMN Location TYPE TEXT,
+   ALTER COLUMN Category TYPE TEXT,
+   ALTER COLUMN Dish_Name TYPE TEXT;
+
+   --Inserting Data Into Table
+   COPY restaurant_orders
+   FROM 'H:\Portfolio Projects\sql python\Swiggy_Data (1).csv'
+   WITH (
+         FORMAT CSV,
+         HEADER TRUE,
+         DELIMITER ','
+   );
+   ```
+3. **Data Validation & Cleaning**
    - Checked NULL values in every column
+    ```sql
+    SELECT
+    COUNT(CASE WHEN state IS NULL THEN 1 END) AS null_state,
+    COUNT(CASE WHEN city IS NULL THEN 1 END) AS null_city,
+    COUNT(CASE WHEN order_date IS NULL THEN 1 END) AS null_order_date,
+    COUNT(CASE WHEN restaurant_name IS NULL THEN 1 END) AS null_restaurant_name,
+    COUNT(CASE WHEN location IS NULL THEN 1 END) AS null_location,
+    COUNT(CASE WHEN category IS NULL THEN 1 END) AS null_category,
+    COUNT(CASE WHEN dish_name IS NULL THEN 1 END) AS null_dish_name,
+    COUNT(CASE WHEN price_inr IS NULL THEN 1 END) AS null_price_inr,
+    COUNT(CASE WHEN rating IS NULL THEN 1 END) AS null_rating,
+    COUNT(CASE WHEN rating_count IS NULL THEN 1 END) AS null_rating_count
+          FROM restaurant_orders;
+    ```
    - Checked blank / empty strings
-   - Identified duplicates using `GROUP BY ... HAVING COUNT(*) > 1`
+   - Identified duplicates using `GROUP BY ... HAVING COUNT(*) > 1` Breakdown:
+    ```sql
+    SELECT
+    state,
+    city,
+    order_date,
+    restaurant_name,
+    location,
+    category,
+    dish_name,
+    price_inr,
+    rating,
+    rating_count,
+    COUNT(*) AS duplicate_count
+    FROM
+        restaurant_orders
+    GROUP BY
+       state, city, order_date,
+       restaurant_name, location,
+       category, dish_name,
+       price_inr, rating, rating_count
+   HAVING COUNT(*) > 1
+   ORDER BY duplicate_count DESC;
+    ```
    - Removed duplicates using a CTE with `ROW_NUMBER()` and `ctid`
-3. **Data Modeling:** built dimension tables and a central fact table using surrogate keys.
-4. **KPI Calculation:** orders, revenue, average price, average rating.
-5. **Deep-Dive Analysis:** time trends, geography, restaurants, cuisines, dishes, price ranges and rating distribution.
+     ```sql
+     WITH cte AS (
+     SELECT
+        ctid,
+        ROW_NUMBER() OVER (
+            PARTITION BY
+                state, city, order_date,
+                restaurant_name, location,
+                category, dish_name,
+                price_inr, rating, rating_count
+            ORDER BY ctid
+        ) AS rn
+     FROM
+         restaurant_orders
+        )
+     DELETE FROM restaurant_orders
+     WHERE ctid IN (
+     SELECT
+           ctid
+     FROM
+          cte
+     WHERE rn > 1
+     );
+     ```
+4. **Data Modeling:** built dimension tables and a central fact table using surrogate keys.
+   ```sql
+   --Dim_date Table
+   CREATE TABLE dim_date (
+    date_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    full_date DATE,
+    year INT,
+    month INT,
+    month_name VARCHAR(20),
+    quarter INT,
+    day INT,
+    week INT
+   );
+
+   --Dim_location Table
+   CREATE TABLE dim_location (
+    location_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    state VARCHAR(100),
+    city VARCHAR(100),
+    location VARCHAR(200)
+    );
+
+   --Dim_restaurant Table
+   CREATE TABLE dim_restaurant (
+    restaurant_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    restaurant_name VARCHAR(200)
+   );
+
+   --Dim_category Table
+   CREATE TABLE dim_category (
+    category_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    category VARCHAR(200)
+   );
+
+   --Dim_dish Table
+   CREATE TABLE dim_dish (
+    dish_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    dish_name VARCHAR(200)
+   );
+
+   --Fact Table
+   CREATE TABLE fact_orders (
+    order_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    date_id INT REFERENCES dim_date(date_id),
+    price_inr DECIMAL(10,2),
+    rating DECIMAL(4,2),
+    rating_count INT,
+    location_id INT REFERENCES dim_location(location_id),
+    restaurant_id INT REFERENCES dim_restaurant(restaurant_id),
+    category_id INT REFERENCES dim_category(category_id),
+    dish_id INT REFERENCES dim_dish(dish_id)
+   );
+
+   --Inserting Data Into All Table
+   INSERT INTO dim_date (
+    full_date, year, month, month_name,
+    quarter, day, week
+   )
+   SELECT DISTINCT
+      order_date,
+      EXTRACT(YEAR FROM order_date)::INT,
+      EXTRACT(MONTH FROM order_date)::INT,
+      TRIM(TO_CHAR(order_date, 'Month')),
+      EXTRACT(QUARTER FROM order_date)::INT,
+      EXTRACT(DAY FROM order_date)::INT,
+      EXTRACT(WEEK FROM order_date)::INT
+   FROM
+        restaurant_orders
+   WHERE
+        order_date IS NOT NULL;
+
+   INSERT INTO dim_location (state, city, location)
+   SELECT DISTINCT state, city, location
+   FROM restaurant_orders;
+
+   INSERT INTO dim_restaurant (restaurant_name)
+   SELECT DISTINCT restaurant_name
+   FROM restaurant_orders;
+
+   INSERT INTO dim_category (category)
+   SELECT DISTINCT category
+   FROM restaurant_orders;
+
+   INSERT INTO dim_dish (dish_name)
+   SELECT DISTINCT dish_name
+   FROM restaurant_orders;
+
+   INSERT INTO fact_orders (
+    date_id, price_inr, rating, rating_count,
+    location_id, restaurant_id, category_id, dish_id
+   )
+   SELECT
+    dd.date_id,
+    s.price_inr,
+    s.rating,
+    s.rating_count,
+    dl.location_id,
+    dr.restaurant_id,
+    dc.category_id,
+    dsh.dish_id
+   FROM restaurant_orders s
+   JOIN dim_date dd
+        ON dd.full_date = s.order_date
+     JOIN dim_location dl
+         ON dl.state = s.state
+        AND dl.city = s.city
+        AND dl.location IS NOT DISTINCT FROM s.location
+   JOIN dim_restaurant dr
+        ON dr.restaurant_name = s.restaurant_name
+   JOIN dim_category dc
+        ON dc.category = s.category
+   JOIN dim_dish dsh
+        ON dsh.dish_name = s.dish_name;
+
+   --View Full Data
+   SELECT *
+   FROM fact_orders f
+   JOIN dim_date d USING (date_id)
+   JOIN dim_location l USING (location_id)
+   JOIN dim_restaurant r USING (restaurant_id)
+   JOIN dim_category c USING (category_id)
+   JOIN dim_dish dsh USING (dish_id);
+   
+   ```
+6. **KPI Calculation:** orders, revenue, average price, average rating (Explained In Detailed Below) .
+7. **Deep-Dive Analysis:** time trends, geography, restaurants, cuisines, dishes, price ranges and rating distribution (Explained In Detailed Below) .
 
 ---
 
 ## 📈 Every KPI in Depth & Insights
 
 ### 1. Total Orders
-- **Method:** `COUNT(*)` on `fact_orders`.
+```sql
+  SELECT
+    COUNT(*) AS total_orders
+  FROM fact_orders;
+```
 - **Insight:** *(add your result and what it says about the scale of the data)*
 
 ### 2. Total Revenue (INR Million)
