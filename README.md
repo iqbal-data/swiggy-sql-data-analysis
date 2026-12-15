@@ -120,7 +120,7 @@ The project followed these steps:
 
    --Inserting Data Into Table
    COPY restaurant_orders
-   FROM 'H:\Portfolio Projects\sql python\Swiggy_Data (1).csv'
+   FROM 'H:\Swiggy_Data (1).csv'
    WITH (
          FORMAT CSV,
          HEADER TRUE,
@@ -506,29 +506,60 @@ LIMIT 20;
   <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/most_order_dish.png" alt="Bank Loan KPI Summary" width="273">
   
 ### 8. Cuisine Performance (Orders + Average Rating)
-- **Method:** combined order volume with average rating per category.
-- **Insight:** *(cuisines that are both popular and highly rated, vs popular but poorly rated)*
+```sql
+--Cuisine Performance (Orders + Average Rating)
+SELECT
+    c.category,
+    COUNT(*) AS total_orders,
+    ROUND(AVG(f.rating), 2) AS avg_rating
+FROM fact_orders f
+JOIN dim_category c USING (category_id)
+GROUP BY c.category
+ORDER BY avg_rating DESC;
+```
+- **Insight:**  <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/Cuisine%20Performance.png" alt="Bank Loan KPI Summary" width="310">
 
 ### 9. Price Range Analysis
-- **Method:** `CASE WHEN` buckets: Under 100, 100-199, 200-299, 300-499, 500+.
-- **Insight:** *(which price band drives the most orders)*
+```sql
+SELECT
+    CASE
+        WHEN price_inr < 100 THEN 'Under 100'
+        WHEN price_inr < 200 THEN '100-199'
+        WHEN price_inr < 300 THEN '200-299'
+        WHEN price_inr < 500 THEN '300-499'
+        ELSE '500+'
+    END AS price_range,
+    COUNT(*) AS total_orders
+FROM fact_orders
+GROUP BY price_range
+ORDER BY total_orders DESC;
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/price_range.png" alt="Bank Loan KPI Summary" width="195">
 
 ### 10. Rating Distribution
-- **Method:** grouped records by rating value.
-- **Insight:** *(how ratings cluster, and whether customers rate generously)*
+```sql
+SELECT
+    rating,
+    COUNT(*) AS rating_count
+FROM fact_orders
+GROUP BY rating
+ORDER BY rating_count DESC;
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/rating_count.png" alt="Bank Loan KPI Summary" width="195">
 
 ---
 
 ## 💡 Key Insights
 
-*(Replace with your real findings. Suggested format:)*
-
-- 📍 Top cities by order volume: `...`
-- 🍛 Most popular cuisine: `...`
-- 🥘 Most ordered dish: `...`
-- 💰 Most popular price range: `...`
-- ⭐ Highest rated cuisine: `...`
-- 📅 Busiest day / month: `...`
+- 📍 Top cities by order volume: `Bengaluru`
+- 🍛 Most popular cuisine: `Recommended`
+- 🥘 Most ordered dish: `Choco Lava Cake`
+- 💰 Most popular price range: `100-199`
+- ⭐ Highest rated cuisine: `Desi Ghee Namkeens
+- 📅 Busiest day: `Saturday`
 
 ---
 
@@ -561,11 +592,7 @@ This project shows an end-to-end SQL workflow: raw data → cleaning → star sc
 
 ## ⬇️ How to Download and Use This Project
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/<your-username>/<your-repo-name>.git
-   cd <your-repo-name>
-   ```
+1. **Download the repository**
 2. **Install PostgreSQL** and a client such as pgAdmin or DBeaver.
 3. **Create a database**
    ```sql
@@ -579,12 +606,29 @@ This project shows an end-to-end SQL workflow: raw data → cleaning → star sc
 
 ---
 
-## 👤 About Me
+### Repository structure
+```
 
-Hi, I'm **[Your Name]**, an aspiring **Data Analyst** who enjoys turning raw data into clear, useful insights. I work with **SQL, Excel, Power BI and Python** and I'm looking for opportunities where I can apply my skills to real business problems.
+├── images/                         # Analysis screenshots
+├── Swiggy_analysis.sql             # SQL Queries 
+└── README.md                       # Project documentation
+```
 
-- 🔗 LinkedIn: *[your link]*
-- 📧 Email: *[your email]*
-- 💻 GitHub: *[your link]*
+---
 
-⭐ If you found this project helpful, please give it a star!
+## 👋 About Me
+
+Hi, I'm **Iqbal Danish**, an aspiring **Data Analyst** passionate about turning raw data into clear, decision-ready insights.
+
+- 🎓 **Background:** Currently pursuing a Bachelor of Business Administration (BBA)
+- 🛠️ **Skills:** Excel, Statistics, Power BI, Python, SQL, and Interactive Dashboard Creation
+- 💼 **Interests:** Data Analytics, Business Intelligence, Data Storytelling, and Retail/E-commerce Operations
+- 🎯 **Currently:** Looking for a **Data Analyst** role.
+
+**Let's connect**
+
+- 💼 LinkedIn: _[your-linkedin-url]_
+- 🐙 GitHub: _[your-github-url]_
+- 📧 Email: _[your-email]_
+
+⭐ *If you found this project helpful, please consider giving the repository a star!*
