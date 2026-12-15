@@ -614,8 +614,8 @@ This project shows an end-to-end SQL workflow: raw data → cleaning → star sc
 ```
 
 ├── images/                         # Analysis screenshots
-├── Swiggy_analysis.sql             # SQL Queries 
-└── README.md                       # Project documentation
+├── README.md                       # Project documentation
+└── Swiggy_analysis.sql             # SQL Queries 
 ```
 
 ---
