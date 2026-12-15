@@ -562,7 +562,7 @@ ORDER BY rating_count DESC;
 - 🍛 Most popular cuisine: `Recommended`
 - 🥘 Most ordered dish: `Choco Lava Cake`
 - 💰 Most popular price range: `100-199`
-- ⭐ Highest rated cuisine: `Desi Ghee Namkeens
+- ⭐ Highest rated cuisine: `Desi Ghee Namkeens`
 - 📅 Busiest day: `Saturday`
 
 ---
