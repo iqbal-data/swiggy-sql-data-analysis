@@ -449,6 +449,7 @@ LIMIT 10;
 </p>
 
 ```sql
+--Revenue Contribution by state
 SELECT
     l.state,
     COUNT(*) AS total_orders
@@ -462,9 +463,48 @@ ORDER BY total_orders DESC;
 </p>
 
 ### 7. Restaurant, Category & Dish Popularity
-- **Method:** ranked restaurants, categories and dishes by order count.
-- **Insight:** *(top restaurants, the most loved cuisines, the most ordered dishes)*
+```sql
+--Top 10 Restaurant by orders  
+SELECT
+    r.restaurant_name,
+    COUNT(*) AS total_orders
+FROM fact_orders f
+JOIN dim_restaurant r USING (restaurant_id)
+GROUP BY r.restaurant_name
+ORDER BY total_orders DESC
+LIMIT 10;
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/top10_hotel.png" alt="Bank Loan KPI Summary" width="255">
 
+```sql
+--Top category by orders
+SELECT
+    c.category,
+    COUNT(*) AS total_orders
+FROM fact_orders f
+JOIN dim_category c USING (category_id)
+GROUP BY c.category
+ORDER BY total_orders DESC
+LIMIT 20;
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/top_category.png" alt="Bank Loan KPI Summary" width="259">
+
+```sql
+--Most order dish
+SELECT
+    dsh.dish_name,
+    COUNT(*) AS total_orders
+FROM fact_orders f
+JOIN dim_dish dsh USING (dish_id)
+GROUP BY dsh.dish_name
+ORDER BY total_orders DESC
+LIMIT 20;
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/most_order_dish.png" alt="Bank Loan KPI Summary" width="273">
+  
 ### 8. Cuisine Performance (Orders + Average Rating)
 - **Method:** combined order volume with average rating per category.
 - **Insight:** *(cuisines that are both popular and highly rated, vs popular but poorly rated)*
