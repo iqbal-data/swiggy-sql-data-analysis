@@ -365,13 +365,101 @@ FROM fact_orders;
   <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/avg_rating.png" alt="Bank Loan KPI Summary" width="119">
 </p>
 
-### 5. Time Trends (Monthly / Quarterly / Yearly / Day of Week)
-- **Method:** joined the fact table with `dim_date` and grouped by period.
-- **Insight:** *(peak months, strongest quarter, busiest weekday, weekend vs weekday demand)*
+### 5. Time Trends (Monthly / Quarterly / Yearly / Weekly)
+```sql
+--Monthly_Trend
+SELECT
+    d.year,
+    d.month,
+    d.month_name,
+    COUNT(*) AS total_orders
+FROM fact_orders f
+JOIN dim_date d
+    ON f.date_id = d.date_id
+GROUP BY
+    d.year, d.month, d.month_name
+ORDER BY
+    d.year, d.month;
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/monthly.png" alt="Bank Loan KPI Summary" width="289">
+</p>
+
+```sql
+--Quarterly_Trend
+SELECT
+    d.year,
+    d.quarter,
+    COUNT(*) AS total_orders
+FROM fact_orders f
+JOIN dim_date d
+    ON f.date_id = d.date_id
+GROUP BY
+    d.year, d.quarter
+ORDER BY
+    d.year, d.quarter;
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/quarterly.png" alt="Bank Loan KPI Summary" width="249">
+</p>
+
+```sql
+--Yearly_Trend
+SELECT
+    d.year,
+    COUNT(*) AS total_orders
+FROM fact_orders f
+JOIN dim_date d
+    ON f.date_id = d.date_id
+GROUP BY d.year
+ORDER BY d.year;
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/yearly.png" alt="Bank Loan KPI Summary" width="209">
+</p>
+
+```sql
+--Weekly_Trend
+SELECT
+    TO_CHAR(d.full_date, 'FMDay') AS day_name,
+    COUNT(*) AS total_orders
+FROM fact_orders f
+JOIN dim_date d USING (date_id)
+GROUP BY day_name, EXTRACT(ISODOW FROM d.full_date)
+ORDER BY EXTRACT(ISODOW FROM d.full_date);
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/weekly.png" alt="Bank Loan KPI Summary" width="209">
+</p>
 
 ### 6. Geographic Analysis (Top 10 Cities, State Contribution)
-- **Method:** joined with `dim_location`, grouped by city and state.
-- **Insight:** *(top cities and states, concentration of demand)*
+```sql
+--Top 10 cities by order volume
+SELECT
+    l.city,
+    COUNT(*) AS total_orders
+FROM fact_orders f
+JOIN dim_location l USING (location_id)
+GROUP BY l.city
+ORDER BY total_orders DESC
+LIMIT 10;
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/top10_city.png" alt="Bank Loan KPI Summary" width="225">
+</p>
+
+```sql
+SELECT
+    l.state,
+    COUNT(*) AS total_orders
+FROM fact_orders f
+JOIN dim_location l USING (location_id)
+GROUP BY l.state
+ORDER BY total_orders DESC;
+```
+- **Insight:** <p align="left">
+  <img src="https://github.com/iqbal-data/swiggy-sql-data-analysis/blob/main/Images/state_distribution.png" alt="Bank Loan KPI Summary" width="225">
+</p>
 
 ### 7. Restaurant, Category & Dish Popularity
 - **Method:** ranked restaurants, categories and dishes by order count.
