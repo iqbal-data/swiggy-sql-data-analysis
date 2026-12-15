@@ -14,7 +14,7 @@ This project takes a raw Swiggy restaurant dataset and turns it into a clean, an
 
 - **File name:** `Swiggy_Data.csv`
 - **Source:** **In This Repository**
-- **SQL script:** [`Swiggy_db.sql`](./Swiggy_db.sql) contains the full pipeline (table creation, cleaning, modelling and analysis).
+- **SQL script:** [`Swiggy_analysis.sql`](./Swiggy_db.sql) contains the full pipeline (table creation, cleaning, modelling and analysis).
 
 ---
 
